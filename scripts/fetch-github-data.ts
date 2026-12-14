@@ -12,6 +12,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { assertSnapshot, fromRoot, loadConfig, serializeSnapshot } from './lib/config.ts';
 import { graphql } from './lib/github.ts';
+import { summarize } from './lib/stats.ts';
 import type { DayCount, Snapshot } from './lib/types.ts';
 
 const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1]! : fromRoot('data/snapshot.json');
@@ -49,6 +50,11 @@ if (!calendarData.user) throw new Error(`User "${config.login}" not found`);
 const userId = calendarData.user.id;
 const calendar = calendarData.user.contributionsCollection.contributionCalendar;
 const days: DayCount[] = calendar.weeks.flatMap((w) => w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount })));
+// GitHub's aggregate can differ from the day counts used to draw the skyline.
+const totalContributions = summarize(days).total;
+if (calendar.totalContributions !== totalContributions) {
+  console.warn(`GitHub reported ${calendar.totalContributions} contributions. Using ${totalContributions} from the displayed days.`);
+}
 const startDate = days[0]!.date;
 const since = `${startDate}T00:00:00Z`;
 const sinceMs = Date.parse(since);
@@ -146,7 +152,7 @@ const snapshot: Snapshot = {
   schemaVersion: 1,
   source: 'github',
   login: config.login,
-  calendar: { startDate, endDate: days.at(-1)!.date, totalContributions: calendar.totalContributions, days },
+  calendar: { startDate, endDate: days.at(-1)!.date, totalContributions, days },
   hours: { timezone: config.timezone, since: startDate, commits, repositories: contributingRepos, excludedRepositories: excludedCount, histogram },
 };
 assertSnapshot(snapshot);
@@ -156,5 +162,5 @@ mkdirSync(path.dirname(out), { recursive: true });
 writeFileSync(out, serializeSnapshot(snapshot));
 console.log(
   `Wrote ${path.relative(process.cwd(), out)}: ${days.length} days (${startDate} → ${snapshot.calendar.endDate}), ` +
-    `${calendar.totalContributions} contributions; ${commits} commits from ${contributingRepos} repos (${excludedCount} excluded).`,
+    `${totalContributions} contributions; ${commits} commits from ${contributingRepos} repos (${excludedCount} excluded).`,
 );

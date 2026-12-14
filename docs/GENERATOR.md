@@ -43,7 +43,8 @@ the year scrolls left.
 
 All four come from the contribution calendar for the dates shown on the image.
 
-- **Contributions**: `totalContributions` reported by GitHub for that range. The profile has
+- **Contributions** are the sum of GitHub's daily counts for the dates shown. If GitHub reports a
+  different total, the workflow logs a warning and uses the sum. The profile has
   *Include private contributions* turned on, so private work is counted (as anonymous counts, the same
   way the public profile graph shows it).
 - **Active days**: days with at least one contribution.
