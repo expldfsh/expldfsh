@@ -4,7 +4,9 @@
   "website": "https://expldfsh.com",
   "hours": {
     "excludeRepoSha256": [
-      "8b030ec44c386e78c97ded7a031fcebb694fcc2019e00c7546e0fa840e71992d"
+      "8b030ec44c386e78c97ded7a031fcebb694fcc2019e00c7546e0fa840e71992d",
+      "410d84231a64ce4c34c5823249d380a8b62a157562be054eabac9353fc8a91e8",
+      "f68a49351171532e6dc56be0835ca8d202bfb511c8e29dc3084e5f719fa41dd5"
     ]
   }
 }

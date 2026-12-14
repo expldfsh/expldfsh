@@ -60,9 +60,9 @@ The second image is a 24-column histogram of *when* commits are written.
   public and private, since the first day of the calendar range. Each commit's `authoredDate` is
   converted to `America/Toronto` and bucketed by hour.
 - **Excluded repositories**: listed in `profile.config.json` as SHA-256 hashes of `owner/name`, so
-  private repository names never appear in this public repo. One repository whose commits all carry
-  the same scripted timestamp is excluded because it would show a false spike. Use
-  `npm run hash-repo -- owner/name` to add another.
+  private repository names never appear in this public repo. This excludes repositories with
+  scripted timestamps from the hours chart only. To add another, put the output of
+  `npm run hash-repo -- owner/name` in `hours.excludeRepoSha256`.
 - **Busiest 4-hour window**: the contiguous 4-hour span (wrapping midnight) with the most commits; ties
   go to the earliest span counted from 06:00.
 - **Night share**: the percentage of commits made between 22:00 and 04:59.
