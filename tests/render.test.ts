@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { XMLValidator } from 'fast-xml-parser';
 import { assertSnapshot, fromRoot, loadConfig, loadSnapshot } from '../scripts/lib/config.ts';
+import { parse } from '../scripts/lib/markdown.ts';
 import { esc } from '../scripts/lib/svg.ts';
 import { level, toWeeks, weekday } from '../scripts/lib/stats.ts';
 import { WINDOW_RAMP } from '../scripts/lib/palette.ts';
@@ -42,11 +43,16 @@ test('each day becomes one window whose colour matches its level', () => {
   assert.equal(Number(windows[0]![1]) - Number(sunday[1]), weekday(first.date) * 8);
 });
 
-test('the intro window shows every word of content/intro.md', () => {
-  const svg = render()['intro.svg'];
-  const shown = [...svg.matchAll(/<tspan[^>]*>([^<]*)<\/tspan>/g)].map((m) => m[1]).join('');
-  for (const word of ['Specialist', 'Languages:', 'LazyVim', 'algorithm']) assert.ok(shown.includes(word), word);
-  assert.ok(!shown.includes('**'), 'bold markers are concealed');
+test('both intro windows show the full text of content/intro.md in order', () => {
+  const expected = parse(intro).map((line) => line.map((s) => s.text).join('')).join(' ');
+  const normalize = (text: string) => text.trim().replace(/\s+/g, ' ');
+  const files = render();
+  for (const name of ['intro.svg', 'intro-mobile.svg'] as const) {
+    // Only buffer rows contain tspans. Ignore tabs, line numbers and the accessible description.
+    const rows = [...files[name].matchAll(/<text\b[^>]*>(<tspan\b.*?)<\/text>/gs)];
+    const shown = rows.map((row) => row[1]!.replace(/<\/?tspan\b[^>]*>/g, '')).join(' ');
+    assert.equal(normalize(shown), normalize(esc(expected)), name);
+  }
 });
 
 test('dynamic text is escaped', () => {
