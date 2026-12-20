@@ -3,17 +3,10 @@
   "source": "github",
   "login": "expldfsh",
   "calendar": {
-    "startDate": "2025-12-14",
-    "endDate": "2026-12-19",
-    "totalContributions": 2130,
+    "startDate": "2025-12-21",
+    "endDate": "2026-12-20",
+    "totalContributions": 2131,
     "days": [
-      {"date":"2025-12-14","count":2},
-      {"date":"2025-12-15","count":1},
-      {"date":"2025-12-16","count":0},
-      {"date":"2025-12-17","count":3},
-      {"date":"2025-12-18","count":2},
-      {"date":"2025-12-19","count":0},
-      {"date":"2025-12-20","count":0},
       {"date":"2025-12-21","count":0},
       {"date":"2025-12-22","count":0},
       {"date":"2025-12-23","count":0},
@@ -375,20 +368,21 @@
       {"date":"2026-12-14","count":12},
       {"date":"2026-12-15","count":1},
       {"date":"2026-12-16","count":1},
-      {"date":"2026-12-17","count":2},
+      {"date":"2026-12-17","count":3},
       {"date":"2026-12-18","count":1},
-      {"date":"2026-12-19","count":0}
+      {"date":"2026-12-19","count":6},
+      {"date":"2026-12-20","count":2}
     ]
   },
   "hours": {
     "timezone": "America/Toronto",
-    "since": "2025-12-14",
-    "commits": 1525,
-    "repositories": 28,
+    "since": "2025-12-21",
+    "commits": 1524,
+    "repositories": 29,
     "excludedRepositories": 3,
     "histogram": [
-      108,
-      85,
+      107,
+      86,
       61,
       41,
       27,
@@ -399,18 +393,18 @@
       47,
       41,
       32,
-      53,
+      52,
       98,
-      42,
-      41,
-      79,
+      43,
+      40,
+      77,
       86,
-      91,
+      90,
       113,
-      85,
-      109,
-      150,
-      110
+      86,
+      112,
+      148,
+      111
     ]
   }
 }
