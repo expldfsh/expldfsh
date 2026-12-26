@@ -85,6 +85,11 @@ screen readers and search still get the words. Locally, `npm run generate` does 
 The email and website are part of the window too. Text inside an image can't be clicked, so the
 whole window links to the website (as does the status line), and the address is also in the alt text.
 
+The **Languages** item uses the same Markdown list for the icon order and the accessible text.
+Separate names with a middle dot (`·`). [The pixel icons](../scripts/render/languages.ts) are
+drawn directly into both SVGs. An unknown name or an overly wide row falls back to the full
+text list for that layout.
+
 ## Setup (one time)
 
 The workflow needs a read-only token that can see private repositories' commit history.
