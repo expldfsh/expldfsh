@@ -1,9 +1,9 @@
 ### Hi there 👋
 
 I'm a CS Specialist student at the University of Toronto Mississauga.
-I like building small, useful tools — lately AI-powered apps and developer utilities.
+I like building small, useful tools. Lately, I've been getting into computer graphics.
 
-- 🔭 Currently building tools around AI coding agents
+- 🔭 Currently building tools around AI coding agents and exploring computer graphics
 - 📚 This term: machine learning, computer networks, computational complexity and computability
 - 🤝 Open to contributing to open-source developer tools, backend and systems projects
 - 🧰 **Languages:** Python · C · Go · TypeScript · Java · SQL
