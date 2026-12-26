@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { XMLValidator } from 'fast-xml-parser';
 import { assertSnapshot, fromRoot, loadConfig, loadSnapshot } from '../scripts/lib/config.ts';
-import { parse } from '../scripts/lib/markdown.ts';
+import { parse, plainText } from '../scripts/lib/markdown.ts';
 import { esc } from '../scripts/lib/svg.ts';
 import { level, toWeeks, weekday } from '../scripts/lib/stats.ts';
 import { WINDOW_RAMP } from '../scripts/lib/palette.ts';
@@ -43,15 +43,44 @@ test('each day becomes one window whose colour matches its level', () => {
   assert.equal(Number(windows[0]![1]) - Number(sunday[1]), weekday(first.date) * 8);
 });
 
-test('both intro windows show the full text of content/intro.md in order', () => {
+test('both intro windows preserve the Markdown in order, including language icons', () => {
   const expected = parse(intro).map((line) => line.map((s) => s.text).join('')).join(' ');
   const normalize = (text: string) => text.trim().replace(/\s+/g, ' ');
   const files = render();
   for (const name of ['intro.svg', 'intro-mobile.svg'] as const) {
-    // Only buffer rows contain tspans. Ignore tabs, line numbers and the accessible description.
-    const rows = [...files[name].matchAll(/<text\b[^>]*>(<tspan\b.*?)<\/text>/gs)];
-    const shown = rows.map((row) => row[1]!.replace(/<\/?tspan\b[^>]*>/g, '')).join(' ');
+    // Buffer text uses tspans. Individual icon titles take the place of language names.
+    const buffer = files[name].split('</defs>')[1]!;
+    const parts = [...buffer.matchAll(/<text\b[^>]*>(<tspan\b.*?)<\/text>|<title>([^<]+)<\/title>/gs)];
+    const shown = parts.map((part, i) => part[1]
+      ? part[1].replace(/<\/?tspan\b[^>]*>/g, '')
+      : (parts[i - 1]?.[2] ? '· ' : '') + part[2]).join(' ');
     assert.equal(normalize(shown), normalize(esc(expected)), name);
+    assert.equal(files[name].match(/<desc\b[^>]*>([^<]*)<\/desc>/)?.[1], esc(plainText(parse(intro))), name);
+  }
+});
+
+test('the six language sprites fit one row on both layouts and follow the source order', () => {
+  const names = ['Python', 'C', 'Go', 'C++', 'Java', 'SQL'];
+  for (const order of [names, names.toReversed()]) {
+    const md = '- 🧰 **Languages:** ' + order.join(' · ');
+    const files = render(sample, md);
+    for (const name of ['intro.svg', 'intro-mobile.svg'] as const) {
+      const buffer = files[name].split('</defs>')[1]!;
+      assert.deepEqual([...buffer.matchAll(/<title>([^<]+)<\/title>/g)].map(m => m[1]), order);
+      assert.equal(buffer.match(/<text\b[^>]*><tspan/g)?.length, 1);
+      assert.doesNotMatch(buffer, /<tspan[^>]*>[^<]*(?:Python|SQL|C\+\+)/);
+      assert.match(buffer, /<path /);
+    }
+  }
+});
+
+test('unsupported or oversized language lists keep all their text', () => {
+  for (const list of ['C · Rust · SQL', Array(10).fill('Go').join(' · ')]) {
+    const md = '- 🧰 **Languages:** ' + list;
+    const mobile = render(sample, md)['intro-mobile.svg'].split('</defs>')[1]!;
+    assert.doesNotMatch(mobile, /<title>/);
+    const text = [...mobile.matchAll(/<tspan[^>]*>([^<]+)<\/tspan>/g)].map(m => m[1]).join('');
+    assert.equal(text.replace(/\s+/g, ' '), plainText(parse(md)));
   }
 });
 

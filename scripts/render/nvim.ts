@@ -8,6 +8,7 @@ import { cols, parse, plainText, wrap, type Row, type SpanStyle } from '../lib/m
 import { esc, f, rect, svgDocument } from '../lib/svg.ts';
 import type { Snapshot } from '../lib/types.ts';
 import type { Variant } from './city.ts';
+import { languageStrip } from './languages.ts';
 
 interface NvimLayout {
   W: number;
@@ -45,7 +46,9 @@ export function renderNvim(snap: Snapshot, intro: string, variant: Variant): str
   const textX = L.gutterX + (L.numCols + 1) * charW + 8;
   const maxCols = Math.floor((L.W - textX - 16) / charW);
   const lines = parse(intro);
-  const rows: Row[] = wrap(lines, maxCols);
+  // Wrap only the visible label. The SVG description keeps all the original words.
+  const strips = lines.map(line => languageStrip(line, textX, charW, L.W - 16));
+  const rows: Row[] = wrap(lines.map((line, i) => strips[i]?.label ?? line), maxCols);
   const cursorLine = 0; // cursor sits at the start of the file, as when it was just opened
 
   const bufTop = L.tabH;
@@ -89,6 +92,8 @@ export function renderNvim(snap: Snapshot, intro: string, variant: Variant): str
       const spans = row.spans.map((s) => `<tspan ${STYLE[s.style]}>${esc(s.text)}</tspan>`).join('');
       body.push(`<text x="${f(textX)}" y="${f(y)}" ${textAttrs}>${spans}</text>`);
     }
+    const strip = strips[row.line];
+    if (strip) body.push(strip.draw(bufTop + L.padTop + i * L.lineH + L.lineH / 2));
   });
   for (let k = 0; k < L.tildes; k++) {
     body.push(`<text x="${L.gutterX}" y="${f(baseline(rows.length + k))}" ${textAttrs} fill="${LINE_NR}">~</text>`);
